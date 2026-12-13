@@ -67,10 +67,12 @@
    .fs button{padding:10px 14px;border-radius:10px;background:#131822;border:1px solid rgba(255,255,255,.14);color:#d8e4f0;font-size:13px;cursor:pointer}
    .fs button:hover,.fs button:focus-visible{border-color:#00e5a0;outline:none}
    .fs label{display:flex;align-items:center;gap:8px;color:#9fb0c1;font-size:13px}
+   #stm{color:#9fb0c1;font-size:12px}
   </style>
   <button id="b" aria-label="Abrir otra app" title="Abrir otra app"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><circle cx="4" cy="4" r="2"/><circle cx="10" cy="4" r="2"/><circle cx="16" cy="4" r="2"/><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="10" cy="16" r="2"/><circle cx="16" cy="16" r="2"/></svg></button>
   <div id="o" hidden><div id="p" role="dialog" aria-label="Apps de ArtCraft"><h2>ABRIR OTRA APP (SE ABRE EN PESTAÑA NUEVA)</h2>
   <div class="fs" id="fsrow"><button id="fsb" type="button"></button><label><input type="checkbox" id="fsa"> Pantalla completa automática al primer toque</label></div>
+  <div class="fs" id="strow" hidden><button id="stb" type="button">↩ Volver a versión estable</button><span id="stm"></span></div>
   <a class="home" href="../" rel="noopener">⌂ Inicio de ArtCraft OS</a><div class="g"></div></div></div>`;
   const grid = root.querySelector('.g');
   for (const [name, dir, ico] of APPS) {
@@ -84,6 +86,23 @@
     a.append(img, s); grid.appendChild(a);
   }
   const b = root.getElementById('b'), o = root.getElementById('o');
+
+  /* ---- volver a la versión estable (copia congelada en /artcraft-estable/) ---- */
+  const STABLE_REPO = 'artcraft-estable';
+  const strow = root.getElementById('strow'), stb = root.getElementById('stb'), stm = root.getElementById('stm');
+  const pm = location.pathname.match(/^\/([^/]+)\/(.*)$/);
+  const onPages = /\.github\.io$/.test(location.hostname) && pm && pm[1] !== STABLE_REPO;
+  if (onPages) {
+    strow.hidden = false;
+    const rootUrl = location.origin + '/' + STABLE_REPO + '/';
+    const sameApp = rootUrl + pm[2];
+    stb.addEventListener('click', async () => {
+      stb.disabled = true; stm.textContent = 'Buscando la versión estable…';
+      let dest = rootUrl;
+      try { const r = await fetch(sameApp, {method: 'HEAD', cache: 'no-store'}); if (r.ok) dest = sameApp; } catch (e) {}
+      location.href = dest;
+    });
+  }
 
   /* controles de pantalla completa en el panel */
   const fsb = root.getElementById('fsb'), fsa = root.getElementById('fsa'), fsrow = root.getElementById('fsrow');
